@@ -1,0 +1,311 @@
+[
+ {
+  "id": "tab",
+  "type": "tab",
+  "label": "Smart Bin"
+ },
+ {
+  "id": "brk",
+  "type": "mqtt-broker",
+  "name": "broker",
+  "broker": "broker.hivemq.com",
+  "port": "1883",
+  "protocolVersion": "4",
+  "keepalive": "60",
+  "cleansession": true
+ },
+ {
+  "id": "ui",
+  "type": "ui_tab",
+  "name": "Smart Waste",
+  "icon": "delete",
+  "order": 1
+ },
+ {
+  "id": "g1",
+  "type": "ui_group",
+  "name": "Fill levels",
+  "tab": "ui",
+  "order": 1,
+  "disp": true,
+  "width": "6"
+ },
+ {
+  "id": "g2",
+  "type": "ui_group",
+  "name": "Trend and alerts",
+  "tab": "ui",
+  "order": 2,
+  "disp": true,
+  "width": "6"
+ },
+ {
+  "id": "in",
+  "type": "mqtt in",
+  "z": "tab",
+  "x": 350,
+  "y": 310,
+  "wires": [
+   [
+    "js"
+   ]
+  ],
+  "topic": "smartbin-demo-7391/+/data",
+  "qos": "0",
+  "datatype": "json",
+  "broker": "brk"
+ },
+ {
+  "id": "js",
+  "type": "function",
+  "z": "tab",
+  "x": 550,
+  "y": 360,
+  "wires": [
+   [
+    "sw",
+    "chart"
+   ],
+   [
+    "mail",
+    "last",
+    "dbg"
+   ],
+   [
+    "map"
+   ],
+   [
+    "eta"
+   ]
+  ],
+  "name": "bin logic",
+  "func": "const d = msg.payload, now = Date.now();\nif (!d || !d.id || d.level < 0) { node.warn(\"Sensor fault or bad data\"); return null; }\nconst s = context.get(d.id) || {hist: [], alerted: false};\nconst last = s.hist[s.hist.length - 1];\nif (last && last.v - d.level > 20) s.hist = [];\ns.hist.push({t: now, v: d.level}); s.hist = s.hist.slice(-20);\nconst a = s.hist[0];\nconst rate = (d.level - a.v) / ((now - a.t) / 3600000 || 1);\nconst eta = rate > 0 ? ((100 - d.level) / rate).toFixed(1) + \" h\" : \"n/a\";\nlet alert = null;\nif (d.level >= 80 && !s.alerted) {\n  s.alerted = true;\n  alert = {topic: \"Bin \" + d.id + \" almost full\", payload: \"Bin \" + d.id + \" is at \" + d.level + \"%. Please schedule pickup.\"};\n}\nif (d.level < 70) s.alerted = false;\ncontext.set(d.id, s);\nconst pos = {node1: [28.6139, 77.2090], node2: [28.6150, 77.2110], node3: [28.6125, 77.2075]}; // sample: edit\nconst p = pos[d.id];\nconst map = p ? {payload: {name: d.id, lat: p[0], lon: p[1], icon: \"fa-trash\", iconColor: d.level >= 80 ? \"red\" : d.level >= 50 ? \"yellow\" : \"green\", level: d.level}} : null;\nreturn [{topic: d.id, payload: d.level}, alert, map, {payload: d.id + \": \" + d.level + \"% | full in \" + eta}];",
+  "outputs": 4
+ },
+ {
+  "id": "sw",
+  "type": "switch",
+  "z": "tab",
+  "x": 750,
+  "y": 410,
+  "wires": [
+   [
+    "ga1"
+   ],
+   [
+    "ga2"
+   ],
+   [
+    "ga3"
+   ]
+  ],
+  "property": "topic",
+  "propertyType": "msg",
+  "rules": [
+   {
+    "t": "eq",
+    "v": "node1",
+    "vt": "str"
+   },
+   {
+    "t": "eq",
+    "v": "node2",
+    "vt": "str"
+   },
+   {
+    "t": "eq",
+    "v": "node3",
+    "vt": "str"
+   }
+  ],
+  "outputs": 3
+ },
+ {
+  "id": "ga1",
+  "type": "ui_gauge",
+  "z": "tab",
+  "x": 150,
+  "y": 460,
+  "wires": [],
+  "group": "g1",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "gtype": "gage",
+  "title": "Bin 1",
+  "label": "%",
+  "format": "{{value}}",
+  "min": 0,
+  "max": 100,
+  "colors": [
+   "#00b500",
+   "#e6e600",
+   "#ca3838"
+  ],
+  "seg1": "50",
+  "seg2": "80"
+ },
+ {
+  "id": "ga2",
+  "type": "ui_gauge",
+  "z": "tab",
+  "x": 350,
+  "y": 510,
+  "wires": [],
+  "group": "g1",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "gtype": "gage",
+  "title": "Bin 2",
+  "label": "%",
+  "format": "{{value}}",
+  "min": 0,
+  "max": 100,
+  "colors": [
+   "#00b500",
+   "#e6e600",
+   "#ca3838"
+  ],
+  "seg1": "50",
+  "seg2": "80"
+ },
+ {
+  "id": "ga3",
+  "type": "ui_gauge",
+  "z": "tab",
+  "x": 550,
+  "y": 560,
+  "wires": [],
+  "group": "g1",
+  "order": 3,
+  "width": 0,
+  "height": 0,
+  "gtype": "gage",
+  "title": "Bin 3",
+  "label": "%",
+  "format": "{{value}}",
+  "min": 0,
+  "max": 100,
+  "colors": [
+   "#00b500",
+   "#e6e600",
+   "#ca3838"
+  ],
+  "seg1": "50",
+  "seg2": "80"
+ },
+ {
+  "id": "chart",
+  "type": "ui_chart",
+  "z": "tab",
+  "x": 750,
+  "y": 610,
+  "wires": [
+   []
+  ],
+  "group": "g2",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "label": "Fill trend",
+  "chartType": "line",
+  "ymin": "0",
+  "ymax": "100",
+  "xformat": "HH:mm",
+  "removeOlder": "24",
+  "removeOlderUnit": "3600",
+  "legend": "true",
+  "interpolate": "linear"
+ },
+ {
+  "id": "eta",
+  "type": "ui_text",
+  "z": "tab",
+  "x": 150,
+  "y": 660,
+  "wires": [],
+  "group": "g2",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "name": "eta",
+  "label": "Latest",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread"
+ },
+ {
+  "id": "last",
+  "type": "ui_text",
+  "z": "tab",
+  "x": 350,
+  "y": 710,
+  "wires": [],
+  "group": "g2",
+  "order": 3,
+  "width": 0,
+  "height": 0,
+  "name": "alert",
+  "label": "Alert",
+  "format": "{{msg.payload}}",
+  "layout": "col-center"
+ },
+ {
+  "id": "ack",
+  "type": "ui_button",
+  "z": "tab",
+  "x": 550,
+  "y": 760,
+  "wires": [
+   [
+    "last"
+   ]
+  ],
+  "group": "g2",
+  "order": 4,
+  "width": 0,
+  "height": 0,
+  "label": "Acknowledge alert",
+  "payload": "Acknowledged",
+  "payloadType": "str",
+  "topic": "ack"
+ },
+ {
+  "id": "mail",
+  "type": "e-mail",
+  "z": "tab",
+  "x": 750,
+  "y": 810,
+  "wires": [],
+  "server": "smtp.gmail.com",
+  "port": "465",
+  "secure": true,
+  "name": "staff@example.com",
+  "dname": "email staff"
+ },
+ {
+  "id": "dbg",
+  "type": "debug",
+  "z": "tab",
+  "x": 150,
+  "y": 860,
+  "wires": [],
+  "name": "alerts",
+  "active": true,
+  "tosidebar": true,
+  "complete": "payload"
+ },
+ {
+  "id": "map",
+  "type": "worldmap",
+  "z": "tab",
+  "x": 350,
+  "y": 910,
+  "wires": [],
+  "name": "bin map",
+  "path": "/worldmap",
+  "lat": "28.6139",
+  "lon": "77.2090",
+  "zoom": "16"
+ }
+]
