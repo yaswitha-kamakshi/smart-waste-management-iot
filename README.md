@@ -38,38 +38,25 @@ HC-SR04 sensor  →  ESP32  →  MQTT broker  →  Node-RED  →  Dashboard + Ma
 ## 🖼️ Screenshots
 
 ### Dashboard
-![Dashboard](screenshots/01-dashboard.png)
+![Dashboard](images/dashboard.png)
 
 ### Bin map
-![Map](screenshots/02-map.png)
+![Map](images/map.png)
 
 ### Node-RED flow
-![Flow](screenshots/03-flow.png)
+![Flow](images/flow.png)
 
 ### Wokwi circuit
-![Wokwi circuit](screenshots/04-wokwi-circuit.png)
+![Wokwi circuit](images/wokwi-circuit.png)
 
 ### Serial monitor output
-![Serial monitor](screenshots/05-serial-monitor.png)
+![Serial monitor](images/serial-monitor.png)
 
 ### LED on (bin at 80% or more)
-![LED on](screenshots/06-led-on.png)
+![LED on](images/led-on.png)
 
 ### LED off (bin below 80%)
-![LED off](screenshots/07-led-off.png)
-
-### Test table
-![Test table](screenshots/08-test-table.png)
-
-## 🔧 Hardware
-| Part | Purpose |
-|---|---|
-| ESP32 DevKit | Microcontroller with Wi-Fi |
-| HC-SR04 | Ultrasonic distance sensor |
-| DHT11 / DHT22 | Temperature and humidity (optional) |
-| MQ-135 | Gas/odour sensor (optional) |
-| LED + 220 Ω, buzzer | Local full-bin indicator |
-| 1 kΩ + 2 kΩ resistors | Voltage divider for the echo line |
+![LED off](images/led-off.png)
 
 ## 🔌 Wiring
 | Part | Pin | ESP32 |
@@ -110,11 +97,6 @@ HC-SR04 sensor  →  ESP32  →  MQTT broker  →  Node-RED  →  Dashboard + Ma
 4. Wire the parts as in the table above, then press **Start**.
 5. Click the HC-SR04 and drag its distance slider. Bin 1 on the dashboard follows it.
 
-### 🔩 Option 3: Real hardware
-Install the ESP32 board package and the libraries above in the Arduino IDE, edit `config.h` with your Wi-Fi details, and upload `smartbin.ino`.
-
-📌 Keep `TOPIC_ROOT` identical in `config.h`, `simulate.py` and the Node-RED flow. Change it to something unique, because the public broker is shared.
-
 ## ✅ Test results
 Tested in the Wokwi simulation by moving the sensor slider and reading the serial output.
 
@@ -143,13 +125,10 @@ Tested in the Wokwi simulation by moving the sensor slider and reading the seria
 - 📱 Mobile app notifications for collection staff
 
 ## 👤 Author
-**Your Name**
-🎓 Your course / college
-📧 your.email@example.com
-🔗 [GitHub](https://github.com/your-username) · [LinkedIn](https://www.linkedin.com/in/your-profile)
-
-## 📄 License
-Released under the MIT License. Add a `LICENSE` file if you want to publish it that way.
-
+**Yaswitha Kamakshi**
+🎓 CSE
+📧 yaswithakamakshi.5pq@gmail.com
+🔗 [GitHub](https://github.com/yaswitha-kamakshi) · 
+    [LinkedIn](www.linkedin.com/in/yaswitha-kamakshi-292b5242b)
 ---
 ⭐ If this project helped you, consider giving the repository a star.
